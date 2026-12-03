@@ -1,0 +1,26 @@
+# Render Blueprint: one web service runs the API and serves the frontend (same as the single-service Railway setup).
+services:
+  - type: web
+    name: ai-search
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ANTHROPIC_API_KEY
+        sync: false            # entered in the Render dashboard; never committed
+      - key: APP_PASSCODE
+        sync: false
+      - key: MODEL_QUICK
+        value: claude-haiku-5-5
+      - key: MODEL_DEFAULT
+        value: claude-sonnet-5-5
+      - key: MODEL_COMPLEX
+        value: claude-opus-5-5
+      - key: TEMPERATURE
+        value: "0"
+      - key: RATE_LIMIT_PER_MIN
+        value: "60"
