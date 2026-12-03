@@ -26,8 +26,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .navlinks{display:flex;gap:4px;overflow-x:auto}
 .navlinks button{padding:6px 12px;border-radius:6px;color:var(--g600);font-weight:500;white-space:nowrap}
 .navlinks button[aria-current="page"]{background:var(--fire-50);color:var(--fire)}
-.navlinks .bench{color:var(--purple)}
-.navlinks .bench[aria-current="page"]{background:#f3eefe;color:var(--purple)}
 .navright{margin-left:auto;display:flex;align-items:center;gap:14px}
 .iconbtn{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--g700);position:relative}
 .iconbtn:hover{background:var(--g100)}
@@ -213,7 +211,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .spot .foot .r{margin-left:auto}
 .spot .popitem .sparkdot{width:22px;height:22px}
 
-/* ---------- prototype chrome: log drawer + benchmark */
+/* ---------- prototype chrome: log drawer + about */
 .logbtn{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;background:#1f2937;color:#fff;font-size:12px;white-space:nowrap}
 @media (max-width:560px){.logbtn span{display:none}}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);z-index:70;background:var(--surface);border-left:1px solid var(--g200);box-shadow:-10px 0 30px rgba(0,0,0,.08);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -232,9 +230,6 @@ pre.raw{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pr
 .settings{display:grid;gap:12px;font-size:13px}
 .settings label{display:grid;gap:4px;color:var(--g600)}
 .settings select,.settings input{height:34px;border:1px solid var(--g200);border-radius:8px;padding:0 8px;background:var(--surface)}
-.bench{max-width:1180px;margin:0 auto;display:grid;gap:16px}
-.bench h1{font-size:20px;font-weight:600;margin:0}
-.bench .lead{color:var(--g600);margin:0;max-width:75ch}
 .about{max-width:860px;margin:0 auto;display:grid;gap:16px}
 .about h1{font-size:20px;font-weight:600;margin:0 0 6px}
 .about .lead{color:var(--g600);margin:0;line-height:1.6}
@@ -246,16 +241,6 @@ pre.raw{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pr
 .about-sec blockquote{margin:0 0 10px;padding:8px 14px;border-left:3px solid var(--fire);background:var(--fire-50);border-radius:0 6px 6px 0;color:var(--fg)}
 .about-sec .tbl-wrap{margin:0 0 10px;overflow-x:auto}
 .linkbtn{color:var(--fire);font-weight:500;padding:0;text-decoration:underline;text-underline-offset:2px}
-.bctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:14px}
-.bctl label{display:grid;gap:4px;font-size:12px;color:var(--g600)}
-.bctl select,.bctl input{height:36px;border:1px solid var(--g200);border-radius:8px;padding:0 8px;background:var(--surface);min-width:0}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.kpi{padding:12px 14px}
-.kpi small{display:block;color:var(--g500);font-size:12px}
-.kpi b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-.kpi .sub{font-size:11px;color:var(--g400)}
-.prog{height:6px;border-radius:999px;background:var(--g100);overflow:hidden}
-.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--fire),var(--purple));width:0}
 .tbl-wrap{overflow-x:auto}
 table.bt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 table.bt th{text-align:left;font-weight:500;color:var(--g500);padding:8px 10px;border-bottom:1px solid var(--g200);white-space:nowrap}
@@ -265,8 +250,6 @@ table.bt td{padding:8px 10px;border-bottom:1px solid var(--g100);vertical-align:
 .pill.bad{background:var(--red-100);color:var(--red-800)}
 .pill.alt{background:#fff3c4;color:#8a5a00}
 .pill.run{background:var(--g100);color:var(--g600)}
-.fsq{font-size:12px;color:var(--g600);word-break:break-word}
-.fsq.exp{color:var(--green-800)}
 .unavail{padding:12px 14px;border:1px solid #fde4b0;background:#fff8eb;border-radius:10px;font-size:13px;color:var(--g700)}
 
 /* ---------- narrow screens: nav must never push the page sideways */

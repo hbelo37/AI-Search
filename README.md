@@ -1,18 +1,15 @@
-# AI Search — reference prototype and benchmark
+# AI Search — reference agent
 
-A working copy of the AI Search feature: natural-language query to filters, plus suggestions. It follows the Figma flows (Dashboard, Discover, Ctrl+K, feedback) and includes a benchmark page that scores it against the 394-case gold set.
+A working copy of the AI Search feature: natural-language query to filters, plus suggestions. It follows the Figma flows (Dashboard, Discover, Ctrl+K, feedback).
 
-It serves as the **reference implementation** for developers and as a **test bench** for QC:
-- change a rule or prompt here;
-- re-run the benchmark;
-- hand the winning version to the dev team.
+It is the **reference agent**, built by Harsh Belose: the benchmark developers compared their own AI Search agent against. Run the same query through both and compare filters, values and "Not applied" handling; the Interpretation log, prompts and rules here show the expected behaviour.
 
 ```
 server/src/      API (Express + Groq API). All prompts live here – the browser never sees the key or builds prompts.
   prompts.js     interpreter prompt (schema, value lists, decision rules R01–R20) + suggestion prompts  ← tune here
   llm.js         pinned models, temperature 0, prompt caching, tolerant JSON parsing
   mock.js        canned answers for MOCK_LLM=1
-web/             static frontend (index.html, styles.css, app.js). Validator, 17-field log and benchmark scoring run here.
+web/             static frontend (index.html, styles.css, app.js). Validator and 17-field log run here.
 data/ais-data.json   filter schema, enums, industry/department trees, rules, fixtures, compact gold set
 gold/            full gold set (xlsx, gold_set.json) + LangSmith package
 scripts/build-web.mjs   writes web/data.js, web/config.js, web/_redirects (Netlify)
@@ -64,14 +61,13 @@ Results change when the model changes. Each tier is therefore pinned to an exact
 |---|---|---|
 | quick | prompt suggestions, refine suggestions, filter suggestion | `openai/gpt-oss-20b` |
 | default | interpreter | `openai/gpt-oss-120b` |
-| complex | interpreter (switch in Settings or Benchmark) | `openai/gpt-oss-120b` |
+| complex | interpreter (switch in Settings) | `openai/gpt-oss-120b` |
 
 The model that actually answered is shown in several places:
 - the **Token Usage** log field;
-- the Settings tab;
-- the benchmark CSV.
+- the Settings tab.
 
-This lets every benchmark run be traced to its model. If you change a model, re-run the benchmark and compare the CSVs.
+If you change a model, re-check the gold-set queries before comparing against another agent.
 
 The static part of the interpreter prompt is about 5k tokens: schema, value lists and rules. It is sent as a cached system block, so repeat calls are faster and cheaper. Token Usage shows the cached share.
 
@@ -107,19 +103,10 @@ The static part of the interpreter prompt is about 5k tokens: schema, value list
 - **Suggestion log:** the history of filter suggestions;
 - **Settings:** eval date, Org A/Org B context, model tier.
 
-**Benchmark**
-- filter by category and polarity, then run N cases;
-- see KPIs by slice;
-- check each case as Match, Check alternative or Mismatch;
-- download the results as CSV.
-
-The interpreter never sees the expected answers.
-
 ## Tuning workflow
 
 1. Edit the rules in `server/src/prompts.js`, the decision rules (R01–R20) in `data/ais-data.json`, or the validator in `web/app.js` (`validate`, `canonValue`).
-2. Restart and run the benchmark on a fixed slice, for example all cases at the default tier.
-3. Compare the CSV with the previous run. Keep the change only if the scores improve without new mismatches in negative cases.
+2. Re-check a fixed set of queries (the gold set in `gold/`, or the LangSmith package in `gold/langsmith/`) and keep the change only if results improve.
 
 ## Known limits
 

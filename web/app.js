@@ -23,7 +23,6 @@ const st = {
   recent: store.get("aisp.recent", []),
   suglog: [],
   settings: Object.assign({ evalDate: S.eval_date, org: "Org A", tier: "default" }, store.get("aisp.settings", {})),
-  bench: { running: false, done: [], cat: "all", pol: "all", n: 20, ctl: null },
 };
 // ---- server API (prompts are built on the server; the API key never reaches the browser)
 const API = (window.AIS_API_BASE || "").replace(/\/$/, "");
@@ -256,13 +255,13 @@ function rejectSug() {
 function render() {
   const app = $("#app");
   const focusId = document.activeElement?.id; const selStart = document.activeElement?.selectionStart;
-  app.innerHTML = navHTML() + (st.page === "dashboard" ? dashHTML() : st.page === "discover" ? discHTML() : st.page === "about" ? aboutHTML() : benchHTML()) + (st.spot ? spotHTML() : "") + (st.drawer ? drawerHTML() : "") + (gate ? gateHTML() : "");
+  app.innerHTML = navHTML() + (st.page === "dashboard" ? dashHTML() : st.page === "discover" ? discHTML() : st.page === "about" ? aboutHTML() : dashHTML()) + (st.spot ? spotHTML() : "") + (st.drawer ? drawerHTML() : "") + (gate ? gateHTML() : "");
   if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); try { if (selStart != null) el.setSelectionRange(selStart, selStart); } catch {} } }
 }
 function navHTML() {
   const L = (p, t, cls = "") => `<button class="${cls}" data-go="${p}" ${st.page === p ? 'aria-current="page"' : ""}>${t}</button>`;
   return `<nav class="nav"><div class="brand"><span class="mark">${ico.spark}</span>AI Search <small>prototype</small></div>
-  <div class="navlinks">${L("dashboard", "Dashboard")}${L("discover", "Discover")}<button disabled style="opacity:.5">Enrich</button><button disabled style="opacity:.5">Lists</button>${L("benchmark", "Benchmark", "bench")}${L("about", "About")}</div>
+  <div class="navlinks">${L("dashboard", "Dashboard")}${L("discover", "Discover")}<button disabled style="opacity:.5">Enrich</button><button disabled style="opacity:.5">Lists</button>${L("about", "About")}</div>
   <div class="navright">${logBtnHTML()}<button class="iconbtn" data-act="spot" aria-label="Quick Search">${ico.search}<span class="tip">Quick Search <span class="kbd">Ctrl</span> <span class="kbd">K</span></span></button>
   <span class="iconbtn" aria-hidden="true">${ico.bell}</span><span class="credits"><i></i>1000</span><span class="avatar" aria-hidden="true"></span></div></nav>`;
 }
@@ -457,7 +456,7 @@ function spotHTML() {
   <div class="foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> Navigate</span><span><span class="kbd">↵</span> Search</span><span class="r"><span class="kbd">esc</span> Close</span></div></div></div>`;
 }
 // log drawer
-function logBtnHTML() { return st.page === "benchmark" || st.page === "about" ? "" : `<button class="logbtn" data-act="drawer" aria-label="Interpretation log">${ico.log}<span>Interpretation log</span></button>`; }
+function logBtnHTML() { return st.page === "about" ? "" : `<button class="logbtn" data-act="drawer" aria-label="Interpretation log">${ico.log}<span>Interpretation log</span></button>`; }
 function drawerHTML() {
   const t = (k, n) => `<button role="tab" aria-selected="${st.dtab === k}" data-dtab="${k}">${n}</button>`;
   let body = "";
@@ -482,7 +481,7 @@ function aboutHTML() {
   const sec = (h, body) => `<section class="card about-sec"><h2>${h}</h2>${body}</section>`;
   const go = (p, t) => `<button class="linkbtn" data-go="${p}">${t}</button>`;
   return `<main class="page"><div class="about">
-  <div><h1>About this proof of concept</h1><p class="lead">AI Search lets someone describe the people or companies they want in plain English, and turns that sentence into the structured search filters a prospecting tool already has. This prototype was built to prove that idea works, show how it should behave, and measure how accurately it does it.</p></div>
+  <div><h1>About this proof of concept</h1><p class="lead">AI Search lets someone describe the people or companies they want in plain English, and turns that sentence into the structured search filters a prospecting tool already has. This prototype was built to prove that idea works, show exactly how it should behave, and serve as the reference agent the production implementation was compared against.</p></div>
   ${sec("The problem", `<p>Prospecting tools have dozens of filters: seniority, department, industry, location, headcount, revenue, technologies and more. Building a precise search means knowing which filter holds which value and clicking through each one. New users get it wrong or give up; experienced users spend minutes on what they could say in one sentence.</p>`)}
   ${sec("The idea", `<p>Type or speak the search the way you would say it to a colleague:</p>
     <blockquote>"CTOs at fintech companies in California with 200–500 employees"</blockquote>
@@ -497,109 +496,21 @@ function aboutHTML() {
     <li><b>Accuracy:</b> natural-language queries can be turned into the right filters and values reliably enough to ship.</li>
     <li><b>Honesty:</b> when part of a query cannot be supported, the system says so rather than inventing a filter.</li>
     <li><b>Assistance:</b> AI can also suggest good starting searches, ways to refine a search, and the next filter worth adding.</li>
-    <li><b>Measurability:</b> quality can be scored against a fixed test set, so prompt or model changes are judged by numbers, not impressions.</li>
-    <li><b>A blueprint:</b> developers get a working reference (prompts, rules, validation and logging) to build the real feature from.</li></ol>`)}
+    <li><b>A benchmark:</b> give developers a working agent to compare their own implementation against, query by query.</li>
+    <li><b>A blueprint:</b> show the prompts, rules, validation and logging the real feature should follow.</li></ol>`)}
   ${sec("How to try it", `<ul>
     <li>${go("dashboard", "Dashboard")}: pick an AI-suggested search or type your own.</li>
     <li>${go("discover", "Discover")}: watch the filters on the left fill in, and check the <b>Not applied</b> strip. Change Headcount, Revenue or Seniority by hand to get a suggested next filter.</li>
     <li><b>Ctrl/⌘ + K</b>: quick search from anywhere.</li>
     <li><b>Interpretation log</b> (top right): see exactly how the AI read the query, the filters it chose and its raw output.</li></ul>
     <p>Try: <i>"VPs of Sales at SaaS companies in Texas"</i> or <i>"Marketing directors at healthcare companies with revenue over $50M"</i>.</p>`)}
-  ${sec("What the benchmark is for", `<p>The ${go("benchmark", "Benchmark")} is an automatic exam. It runs a <b>gold set of ${D.gold?.length || "394"} test queries</b>, each with the correct filters written down by a person, through the AI and scores every answer as Match, Check alternative or Mismatch. The AI never sees the expected answers.</p>
-    <p>Any change to the prompt, the rules or the AI model can change results. The workflow is: make a change, run the benchmark, compare scores with the previous run, and keep the change only if accuracy improves. You can download each run as a CSV to compare.</p>`)}
+  ${sec("The reference agent developers measured against", `<p>This prototype is the <b>reference agent</b>, built by Harsh Belose. It is the benchmark for the production feature: while developers built their own AI Search agent, they ran the same queries through both and compared their agent's filters, values and "Not applied" handling against this one.</p>
+    <p>Where the two disagreed, this agent's output, its Interpretation log and its prompts and rules showed what the expected behaviour was, so differences could be traced to a specific rule or prompt instead of argued about.</p>`)}
   ${sec("What this prototype does not do", `<ul>
     <li>It builds the search, but the result rows are samples. It does not search real contact or company data.</li>
     <li>Company, technology and location lookups use a fixed snapshot of reference data.</li>
     <li>Recent searches and settings are saved only in your browser.</li>
     <li>It runs on Groq (${esc(cfg?.models?.default || "openai/gpt-oss-120b")}). On a free Groq plan, back-to-back searches may wait up to a minute for the rate limit to reset.</li></ul>`)}
-  </div></main>`;
-}
-
-// ------------------------------------------------------------------ benchmark
-function expandT(fid, v) {
-  if (fid === "department") { const m = /^(.*) \(All\)$/.exec(v); if (m && DEPT[m[1]]) return DEPT[m[1]].map(s => `${m[1]} › ${s}`); return [v]; }
-  if (fid === "industry") { const leaves = n => IND_KIDS[n] ? IND_KIDS[n].flatMap(leaves) : [n]; return IND.has(v) ? leaves(v) : [v]; }
-  return [v];
-}
-function tuples(list) {
-  const out = new Set();
-  for (const [fid, op0, vals, mn, mx] of list) {
-    const op = (op0 === "Range" || op0 === "Radius" || !op0) ? "Include" : op0;
-    for (const v of vals || []) for (const leaf of expandT(fid, v)) out.add(`${fid}|${op}|${String(leaf).toLowerCase().replace(/\s+/g, " ").trim()}`);
-    if (mn != null) out.add(`${fid}|min|${Number(mn)}`); if (mx != null) out.add(`${fid}|max|${Number(mx)}`);
-  }
-  return out;
-}
-function scoreCase(g, r) {
-  const gold = tuples(g.ap), pred = tuples(r.applied.map(c => [c.fid, c.op, c.vals, c.mn, c.mx]));
-  const inter = [...gold].filter(x => pred.has(x)).length;
-  const exact = gold.size === pred.size && inter === gold.size;
-  const gf = new Set(g.ap.map(a => a[0])), pf = new Set(r.applied.map(c => c.fid));
-  const fi = [...gf].filter(x => pf.has(x)).length;
-  const fP = pf.size ? fi / pf.size : (gf.size ? 0 : 1), fR = gf.size ? fi / gf.size : (pf.size ? 0 : 1);
-  return { exact, alt: !exact && g.ap.some(a => a[5]), fF1: fP + fR ? 2 * fP * fR / (fP + fR) : 0, vR: gold.size ? inter / gold.size : (pred.size ? 0 : 1),
-    flagged: g.na ? Math.min(r.notApplied.length, g.na) / g.na : null, silent: g.na ? (r.notApplied.length === 0 ? 1 : 0) : null,
-    amb: (!!r.ambiguous) === !!g.amb, vs: (r.applied.length === 0 ? "No executable query" : r.notApplied.length ? "Valid – partial" : "Valid") === g.vs,
-    blocked: r.notes.filter(n => n.warn).length };
-}
-function benchCases() {
-  const b = st.bench;
-  return D.gold.filter(g => (b.cat === "all" || g.cat.startsWith(b.cat + " ")) && (b.pol === "all" || g.pol === b.pol));
-}
-async function runBench() {
-  const b = st.bench; if (b.running || aiState !== "ready") return;
-  const pool = benchCases(); const n = Math.max(1, Math.min(Number(b.n) || 20, pool.length));
-  const pick = pool.slice(0, n);
-  b.running = true; b.done = []; b.total = pick.length; b.ctl = new AbortController(); render();
-  let i = 0;
-  const worker = async () => {
-    while (i < pick.length && !b.ctl.signal.aborted) {
-      const g = pick[i++];
-      try {
-        const r = await interpret(g.p, g.t, { date: S.eval_date, org: g.fx === "Org A" ? "Org A" : "Org B", tier: st.settings.tier }, b.ctl.signal);
-        b.done.push({ g, r, s: scoreCase(g, r) });
-      } catch (e) { if (e?.code === "cancelled") break; b.done.push({ g, err: e?.code || "error" }); if (["rate_limited", "passcode_required", "network", "server_misconfigured"].includes(e?.code)) { b.ctl.abort(); snack(errCopy(e)); } }
-      render();
-    }
-  };
-  await Promise.all([worker(), worker()]);
-  b.running = false; render();
-}
-function benchCSV() {
-  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const head = ["id", "category", "polarity", "tab", "prompt", "result", "exact", "filter_f1", "value_recall", "unresolved_flagged", "ambiguity_match", "validation_match", "expected_fsq", "prototype_fsq", "expected_not_applied", "prototype_not_applied", "model", "latency_s", "error"];
-  const rows = st.bench.done.map(d => [d.g.id, d.g.cat, d.g.pol, d.g.t, d.g.p, d.err ? "Error" : d.s.exact ? "Match" : d.s.alt ? "Check alternative" : "Mismatch", d.s?.exact ? 1 : 0, d.s?.fF1?.toFixed(3), d.s?.vR?.toFixed(3), d.s?.flagged?.toFixed?.(3) ?? "", d.s ? +d.s.amb : "", d.s ? +d.s.vs : "", d.g.fsq, d.r?.log["Final Structured Query"], d.g.na || 0, d.r?.notApplied.length ?? "", d.r?.model, d.r ? (d.r.ms / 1000).toFixed(1) : "", d.err || ""]);
-  const blob = new Blob([[head, ...rows].map(r => r.map(q).join(",")).join("\n")], { type: "text/csv" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `ai-search-benchmark-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-function pct(x) { return x == null || isNaN(x) ? "—" : Math.round(x * 100) + "%"; }
-function avg(a) { const v = a.filter(x => x != null); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : null; }
-function benchHTML() {
-  const b = st.bench; const ok = b.done.filter(d => d.s); const pool = benchCases();
-  const k = { exact: avg(ok.map(d => d.s.exact ? 1 : 0)), alt: avg(ok.map(d => d.s.exact || d.s.alt ? 1 : 0)), f1: avg(ok.map(d => d.s.fF1)), vr: avg(ok.map(d => d.s.vR)),
-    fl: avg(ok.map(d => d.s.flagged)), sd: avg(ok.map(d => d.s.silent)), amb: avg(ok.map(d => d.s.amb ? 1 : 0)), vs: avg(ok.map(d => d.s.vs ? 1 : 0)) };
-  const byCat = {}; for (const d of ok) { const c = d.g.cat; (byCat[c] ||= []).push(d); }
-  const byPol = {}; for (const d of ok) (byPol[d.g.pol] ||= []).push(d);
-  const kpi = (l, v, sub) => `<div class="card kpi"><small>${l}</small><b>${v}</b><div class="sub">${sub}</div></div>`;
-  return `<main class="page"><div class="bench">
-  <div><h1>Benchmark against the gold set</h1><p class="lead">Runs gold-set prompts through this prototype's interpreter and scores them with the same rules as the evaluators. The interpreter never sees the expected answers. Use it to see whether a rule or prompt change helps before handing it to developers.</p></div>
-  ${unavailableHTML()}
-  <div class="card bctl"><label>Category<select id="b-cat"><option value="all">All 17 categories</option>${D.categories.map(c => `<option value="${c.id}" ${b.cat === c.id ? "selected" : ""}>${c.id} ${esc(c.name)}</option>`).join("")}</select></label>
-  <label>Polarity<select id="b-pol">${["all", "Positive", "Negative", "Mixed"].map(p => `<option ${b.pol === p ? "selected" : ""} value="${p}">${p === "all" ? "All" : p}</option>`).join("")}</select></label>
-  <label>Cases (of ${pool.length})<input id="b-n" type="number" min="1" max="${pool.length}" value="${b.n}" style="width:90px"></label>
-  <label>Model tier<select id="b-tier">${["quick", "default", "complex"].map(t => `<option ${st.settings.tier === t ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-  ${b.running ? `<button class="btn" data-act="bstop">Stop</button>` : `<button class="btn primary" data-act="brun" ${aiState === "ready" ? "" : "disabled"}>Run benchmark</button>`}
-  ${b.done.length && !b.running ? `<button class="btn" data-act="bcsv">Download CSV</button>` : ""}<span class="muted" style="font-size:12px;align-self:center">Model: ${esc(cfg?.models?.[st.settings.tier] || st.settings.tier)} · each case is one API call · two run at a time.</span></div>
-  ${b.total ? `<div class="prog" aria-label="Progress"><i style="width:${Math.round(b.done.length / b.total * 100)}%"></i></div><div class="muted" style="font-size:12px">${b.done.length} of ${b.total} cases${b.running ? " · running…" : ""}</div>` : ""}
-  ${ok.length ? `<div class="kpis">${kpi("Final query exact", pct(k.exact), "primary answer only")}${kpi("Exact or has alternative", pct(k.alt), "alternatives need a judge")}${kpi("Filter F1", pct(k.f1), "")}${kpi("Value recall", pct(k.vr), "")}${kpi("Unresolved flagged", pct(k.fl), "negative handling")}${kpi("Silent drop", pct(k.sd), "lower is better")}${kpi("Ambiguity flag match", pct(k.amb), "")}${kpi("Validation status match", pct(k.vs), "")}</div>
-  <div class="card tbl-wrap"><table class="bt"><thead><tr><th>Slice</th><th>Cases</th><th>Final query exact</th><th>Filter F1</th><th>Value recall</th><th>Unresolved flagged</th></tr></thead><tbody>
-  ${Object.entries(byPol).map(([p, a]) => `<tr><td><b style="font-weight:500">${p}</b></td><td>${a.length}</td><td>${pct(avg(a.map(d => d.s.exact ? 1 : 0)))}</td><td>${pct(avg(a.map(d => d.s.fF1)))}</td><td>${pct(avg(a.map(d => d.s.vR)))}</td><td>${pct(avg(a.map(d => d.s.flagged)))}</td></tr>`).join("")}
-  ${Object.entries(byCat).sort().map(([c, a]) => `<tr><td>${esc(c)}</td><td>${a.length}</td><td>${pct(avg(a.map(d => d.s.exact ? 1 : 0)))}</td><td>${pct(avg(a.map(d => d.s.fF1)))}</td><td>${pct(avg(a.map(d => d.s.vR)))}</td><td>${pct(avg(a.map(d => d.s.flagged)))}</td></tr>`).join("")}
-  </tbody></table></div>` : ""}
-  ${b.done.length ? `<div class="card tbl-wrap"><table class="bt"><thead><tr><th>Case</th><th>Result</th><th>Prompt</th><th>Expected vs prototype</th></tr></thead><tbody>
-  ${b.done.slice().sort((a, c) => (a.s?.exact ? 1 : 0) - (c.s?.exact ? 1 : 0)).map(d => `<tr><td>${d.g.id}<div class="muted" style="font-size:11px">${esc(d.g.pol)}</div></td><td>${d.err ? `<span class="pill bad">${esc(d.err)}</span>` : d.s.exact ? `<span class="pill ok">Match</span>` : d.s.alt ? `<span class="pill alt">Check alternative</span>` : `<span class="pill bad">Mismatch</span>`}</td>
-  <td style="min-width:200px">${esc(d.g.p)}</td><td style="min-width:260px"><div class="fsq exp">Expected: ${esc(d.g.fsq || "(no executable query)")}${d.g.na ? ` · ${d.g.na} not applied` : ""}</div>${d.r ? `<div class="fsq">Prototype: ${esc(d.r.log["Final Structured Query"] || "(no executable query)")}${d.r.notApplied.length ? ` · ${d.r.notApplied.length} not applied` : ""}</div>` : ""}</td></tr>`).join("")}
-  </tbody></table></div>` : ""}
   </div></main>`;
 }
 
@@ -637,9 +548,6 @@ document.addEventListener("click", e => {
   if (a === "fbmic") { st.fbState = "rec"; render(); startRec("fb", txt => { st.fbText = txt; }); return; }
   if (a === "fbstop") { stopRec(); st.fbState = "idle"; render(); $("#fbtext")?.focus(); return; }
   if (a === "fbsend") { const v = ($("#fbtext")?.value || "").trim(); st.fbState = "sending"; render(); setTimeout(() => { if (st.suglog[0]) st.suglog[0].fb = v || "(none)"; st.fbState = "sent"; st.fbText = ""; render(); setTimeout(() => { st.fbFor = null; render(); }, 2200); }, 600); return; }
-  if (a === "brun") { runBench(); return; }
-  if (a === "bcsv") { benchCSV(); return; }
-  if (a === "bstop") { st.bench.ctl?.abort(); st.bench.running = false; render(); return; }
 });
 document.addEventListener("input", e => {
   const id = e.target.id;
@@ -662,10 +570,7 @@ document.addEventListener("change", e => {
     if (st.status === "empty" || st.status === "noresults") st.status = "results"; render(); suggestNext(fid); return; }
   if (id === "set-date") st.settings.evalDate = e.target.value || S.eval_date;
   if (id === "set-org") { st.settings.org = e.target.value; st.promptSug = { empty: null, gen: 0, history: [], refine: null }; loadEmptySuggestions(); }
-  if (id === "set-tier" || id === "b-tier") st.settings.tier = e.target.value;
-  if (id === "b-cat") st.bench.cat = e.target.value;
-  if (id === "b-pol") st.bench.pol = e.target.value;
-  if (id === "b-n") st.bench.n = e.target.value;
+  if (id === "set-tier") st.settings.tier = e.target.value;
   store.set("aisp.settings", st.settings); render();
 });
 document.addEventListener("submit", async e => {
