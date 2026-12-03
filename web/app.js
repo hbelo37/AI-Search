@@ -67,7 +67,7 @@ function errCopy(e) {
   if (c === "passcode_required") return "Enter the team passcode to use AI Search.";
   if (c === "network") return "Can't reach the AI Search server. Check your connection.";
   if (c === "server_misconfigured") return "The server's Groq API key is missing or invalid. Ask the admin to check the hosting settings.";
-  if (c === "rate_limited") return "Too many AI requests right now. Wait a moment and try again.";
+  if (c === "rate_limited") return "Groq's per-minute token limit is used up. Wait about a minute and try again.";
   if (c === "invalid_json") return "The AI reply couldn't be read. Try again.";
   if (c === "cancelled") return "Stopped.";
   return "AI Search couldn't finish. Try again.";
