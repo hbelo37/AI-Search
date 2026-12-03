@@ -62,8 +62,8 @@ Results change when the model changes. Each tier is therefore pinned to an exact
 
 | Tier | Used for | Default |
 |---|---|---|
-| quick | prompt suggestions, refine suggestions, filter suggestion | `llama-3.1-8b-instant` |
-| default | interpreter | `llama-3.3-70b-versatile` |
+| quick | prompt suggestions, refine suggestions, filter suggestion | `openai/gpt-oss-20b` |
+| default | interpreter | `openai/gpt-oss-120b` |
 | complex | interpreter (switch in Settings or Benchmark) | `openai/gpt-oss-120b` |
 
 The model that actually answered is shown in several places:

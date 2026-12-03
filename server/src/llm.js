@@ -1,8 +1,8 @@
 // Thin wrapper over Groq's OpenAI-compatible Chat Completions API with pinned model IDs and tolerant JSON parsing.
 
 export const MODELS = {
-  quick: process.env.MODEL_QUICK || "llama-3.1-8b-instant",
-  default: process.env.MODEL_DEFAULT || "llama-3.3-70b-versatile",
+  quick: process.env.MODEL_QUICK || "openai/gpt-oss-20b",
+  default: process.env.MODEL_DEFAULT || "openai/gpt-oss-120b",
   complex: process.env.MODEL_COMPLEX || "openai/gpt-oss-120b",
 };
 const TEMPERATURE = process.env.TEMPERATURE === undefined ? 0 : Number(process.env.TEMPERATURE);
@@ -35,6 +35,8 @@ export async function completeJSON({ system, user, tier = "default", maxTokens =
   const messages = [{ role: "user", content: user }];
   if (system) messages.unshift({ role: "system", content: system }); // Groq caches repeated prompt prefixes automatically on supported models
   const params = { model, max_tokens: maxTokens, messages };
+  // gpt-oss models reason before answering and those tokens count against max_tokens: keep reasoning short and leave headroom.
+  if (model.startsWith("openai/gpt-oss")) Object.assign(params, { reasoning_effort: process.env.REASONING_EFFORT || "low", max_tokens: maxTokens + 2000 });
   if (Number.isFinite(TEMPERATURE)) params.temperature = TEMPERATURE;
   const r = await fetch(GROQ_URL, {
     method: "POST",

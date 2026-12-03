@@ -15,9 +15,9 @@ services:
       - key: APP_PASSCODE
         sync: false
       - key: MODEL_QUICK
-        value: llama-3.1-8b-instant
+        value: openai/gpt-oss-20b
       - key: MODEL_DEFAULT
-        value: llama-3.3-70b-versatile
+        value: openai/gpt-oss-120b
       - key: MODEL_COMPLEX
         value: openai/gpt-oss-120b
       - key: TEMPERATURE
