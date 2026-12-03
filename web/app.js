@@ -261,7 +261,7 @@ function render() {
 }
 function navHTML() {
   const L = (p, t, cls = "") => `<button class="${cls}" data-go="${p}" ${st.page === p ? 'aria-current="page"' : ""}>${t}</button>`;
-  return `<nav class="nav"><div class="brand"><span class="mark">${ico.spark}</span>SMARTe <small>AI Search prototype</small></div>
+  return `<nav class="nav"><div class="brand"><span class="mark">${ico.spark}</span>AI Search <small>prototype</small></div>
   <div class="navlinks">${L("dashboard", "Dashboard")}${L("discover", "Discover")}<button disabled style="opacity:.5">Enrich</button><button disabled style="opacity:.5">Lists</button>${L("benchmark", "Benchmark", "bench")}</div>
   <div class="navright">${logBtnHTML()}<button class="iconbtn" data-act="spot" aria-label="Quick Search">${ico.search}<span class="tip">Quick Search <span class="kbd">Ctrl</span> <span class="kbd">K</span></span></button>
   <span class="iconbtn" aria-hidden="true">${ico.bell}</span><span class="credits"><i></i>1000</span><span class="avatar" aria-hidden="true"></span></div></nav>`;
@@ -306,7 +306,7 @@ function dashHTML() {
   const sug = st.promptSug.empty;
   const q = st.dashQ || "";
   return `<main class="page"><div class="dash">
-  <h1 class="hero-title">Prospect smarter with <span class="ai-grad">SMARTe AI</span> <span class="spark">${ico.spark}</span></h1>
+  <h1 class="hero-title">Prospect smarter with <span class="ai-grad">AI</span> <span class="spark">${ico.spark}</span></h1>
   ${unavailableHTML()}
   <div class="glow"><div class="popwrap">${fieldHTML("dq", q, "e.g Find me CEO's of tech companies in San Francisco", { noicon: true })}
     ${dashFocus && st.listening !== "dq" ? dashPopHTML(q) : ""}</div>
@@ -388,7 +388,7 @@ function discHTML() {
 function emptyStateHTML() {
   const sug = st.promptSug.empty;
   return `<div class="card empty"><div class="hint">Or apply filters manually to start searching ←</div><div class="inner">
-  <h2>Prospect smarter with <span class="ai-grad">SMARTe AI</span> <span class="spark">${ico.spark}</span></h2><p>Type or speak what you're looking for and AI will pick the right filters for you</p>
+  <h2>Prospect smarter with <span class="ai-grad">AI</span> <span class="spark">${ico.spark}</span></h2><p>Type or speak what you're looking for and AI will pick the right filters for you</p>
   ${fieldHTML("eq", st.eqDraft || "", "Describe the leads or accounts you want…")}
   <div class="ailabel"><span class="spark">${ico.spark}</span>AI Search Suggestions</div>
   <div class="sugcards">${sug ? sug.map(s => `<button data-run="${esc(s)}">${esc(s)}</button>`).join("") : `<span class="muted" style="font-size:12px">${st.promptSug.loading ? "Generating…" : "—"}</span>`}</div></div></div>`;

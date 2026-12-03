@@ -1,4 +1,4 @@
-# SMARTe AI Search — reference prototype and benchmark
+# AI Search — reference prototype and benchmark
 
 A working copy of the AI Search feature: natural-language query to filters, plus suggestions. It follows the Figma flows (Dashboard, Discover, Ctrl+K, feedback) and includes a benchmark page that scores it against the 394-case gold set.
 
