@@ -8,7 +8,7 @@ It serves as the **reference implementation** for developers and as a **test ben
 - hand the winning version to the dev team.
 
 ```
-server/src/      API (Express + Anthropic SDK). All prompts live here – the browser never sees the key or builds prompts.
+server/src/      API (Express + Groq API). All prompts live here – the browser never sees the key or builds prompts.
   prompts.js     interpreter prompt (schema, value lists, decision rules R01–R20) + suggestion prompts  ← tune here
   llm.js         pinned models, temperature 0, prompt caching, tolerant JSON parsing
   mock.js        canned answers for MOCK_LLM=1
@@ -24,19 +24,27 @@ scripts/build-web.mjs   writes web/data.js, web/config.js, web/_redirects (Netli
 npm install                      # also generates web/data.js
 npm run dev                      # mock mode, no key needed → http://localhost:8787
 # real model:
-ANTHROPIC_API_KEY=... APP_PASSCODE=team123 npm start
+GROQ_API_KEY=... APP_PASSCODE=team123 npm start
 ```
 
 ## Deploy
 
-You can host it in one of two ways.
+### Render (recommended)
+
+1. In Render, choose **New → Blueprint** and connect this repo. `render.yaml` sets up one web service (API + frontend).
+2. When prompted, enter `GROQ_API_KEY` and `APP_PASSCODE`, then **Apply**.
+3. Share the `onrender.com` URL plus the passcode with QC.
+
+### Other hosts
+
+You can also host it in one of two ways.
 
 ### Option A: one Railway service (simplest)
 
 1. Push this folder to your GitHub repo.
 2. In Railway, choose **New Project → Deploy from GitHub repo**. `railway.json` sets `npm start` and the `/api/health` health check.
 3. Under **Variables**, set:
-   - `ANTHROPIC_API_KEY` (yourself);
+   - `GROQ_API_KEY` (yourself);
    - `APP_PASSCODE`;
    - optionally the `MODEL_*` variables (see `.env.example`).
 4. Under **Settings → Networking → Generate Domain**, create a domain and share that URL plus the passcode with QC.
@@ -54,9 +62,9 @@ Results change when the model changes. Each tier is therefore pinned to an exact
 
 | Tier | Used for | Default |
 |---|---|---|
-| quick | prompt suggestions, refine suggestions, filter suggestion | `claude-haiku-5-5` |
-| default | interpreter | `claude-sonnet-5-5` |
-| complex | interpreter (switch in Settings or Benchmark) | `claude-opus-5-5` |
+| quick | prompt suggestions, refine suggestions, filter suggestion | `llama-3.1-8b-instant` |
+| default | interpreter | `llama-3.3-70b-versatile` |
+| complex | interpreter (switch in Settings or Benchmark) | `openai/gpt-oss-120b` |
 
 The model that actually answered is shown in several places:
 - the **Token Usage** log field;
@@ -69,7 +77,7 @@ The static part of the interpreter prompt is about 5k tokens: schema, value list
 
 ## Security
 
-- **API key.** The Anthropic key lives only in the Railway env var. It is never sent to the browser.
+- **API key.** The Groq key lives only in the host's env var. It is never sent to the browser.
 - **No open endpoint.** The API takes structured inputs (query, tab, org, tier), not free prompts, so it can't be used as a general LLM endpoint.
 - **Passcode.** `APP_PASSCODE` is required in the `x-app-passcode` header. Users enter it once per browser, and **Settings → Forget passcode** clears it.
 - **Limits.** Requests are rate-limited per IP (`RATE_LIMIT_PER_MIN`, default 60). Query length is capped at 600 characters.

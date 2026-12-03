@@ -10,16 +10,16 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: ANTHROPIC_API_KEY
+      - key: GROQ_API_KEY
         sync: false            # entered in the Render dashboard; never committed
       - key: APP_PASSCODE
         sync: false
       - key: MODEL_QUICK
-        value: claude-haiku-5-5
+        value: llama-3.1-8b-instant
       - key: MODEL_DEFAULT
-        value: claude-sonnet-5-5
+        value: llama-3.3-70b-versatile
       - key: MODEL_COMPLEX
-        value: claude-opus-5-5
+        value: openai/gpt-oss-120b
       - key: TEMPERATURE
         value: "0"
       - key: RATE_LIMIT_PER_MIN

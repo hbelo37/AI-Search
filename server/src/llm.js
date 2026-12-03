@@ -1,18 +1,14 @@
-// Thin wrapper over the Anthropic Messages API with pinned model IDs and tolerant JSON parsing.
-import Anthropic from "@anthropic-ai/sdk";
+// Thin wrapper over Groq's OpenAI-compatible Chat Completions API with pinned model IDs and tolerant JSON parsing.
 
 export const MODELS = {
-  quick: process.env.MODEL_QUICK || "claude-haiku-5-5",
-  default: process.env.MODEL_DEFAULT || "claude-sonnet-5-5",
-  complex: process.env.MODEL_COMPLEX || "claude-opus-5-5",
+  quick: process.env.MODEL_QUICK || "llama-3.1-8b-instant",
+  default: process.env.MODEL_DEFAULT || "llama-3.3-70b-versatile",
+  complex: process.env.MODEL_COMPLEX || "openai/gpt-oss-120b",
 };
 const TEMPERATURE = process.env.TEMPERATURE === undefined ? 0 : Number(process.env.TEMPERATURE);
 const MOCK = process.env.MOCK_LLM === "1";
-let client = null;
-if (!MOCK) {
-  if (!process.env.ANTHROPIC_API_KEY) console.warn("[ai-search] ANTHROPIC_API_KEY is not set – AI calls will fail. Set MOCK_LLM=1 to run without a key.");
-  client = new Anthropic(); // reads ANTHROPIC_API_KEY
-}
+const GROQ_URL = (process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/$/, "") + "/chat/completions";
+if (!MOCK && !process.env.GROQ_API_KEY) console.warn("[ai-search] GROQ_API_KEY is not set – AI calls will fail. Set MOCK_LLM=1 to run without a key.");
 
 export function parseJSON(text) {
   const t = String(text || "").trim();
@@ -36,10 +32,20 @@ export async function completeJSON({ system, user, tier = "default", maxTokens =
     await new Promise(r => setTimeout(r, 120));
     return { json: mock ? mock(user) : {}, model: model + " (mock)", ms: Date.now() - t0, usage: { input_tokens: 0, output_tokens: 0 } };
   }
-  const params = { model, max_tokens: maxTokens, messages: [{ role: "user", content: user }] };
+  const messages = [{ role: "user", content: user }];
+  if (system) messages.unshift({ role: "system", content: system }); // Groq caches repeated prompt prefixes automatically on supported models
+  const params = { model, max_tokens: maxTokens, messages };
   if (Number.isFinite(TEMPERATURE)) params.temperature = TEMPERATURE;
-  if (system) params.system = [{ type: "text", text: system, cache_control: { type: "ephemeral" } }];
-  const res = await client.messages.create(params);
-  const text = res.content.filter(b => b.type === "text").map(b => b.text).join("");
-  return { json: parseJSON(text), model: res.model, ms: Date.now() - t0, usage: res.usage };
+  const r = await fetch(GROQ_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GROQ_API_KEY || ""}` },
+    body: JSON.stringify(params),
+  });
+  const res = await r.json().catch(() => ({}));
+  if (!r.ok) { const err = new Error(res?.error?.message || `Groq API error ${r.status}`); err.status = r.status; throw err; }
+  const text = res.choices?.[0]?.message?.content || "";
+  const u = res.usage || {};
+  const cached = u.prompt_tokens_details?.cached_tokens || 0;
+  const usage = { input_tokens: (u.prompt_tokens || 0) - cached, output_tokens: u.completion_tokens || 0, cache_read_input_tokens: cached };
+  return { json: parseJSON(text), model: res.model || model, ms: Date.now() - t0, usage };
 }

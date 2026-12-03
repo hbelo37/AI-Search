@@ -66,7 +66,7 @@ function errCopy(e) {
   if (c === "not_granted" || c === "sampling_disabled") return "AI Search needs permission to use Claude in this view.";
   if (c === "passcode_required") return "Enter the team passcode to use AI Search.";
   if (c === "network") return "Can't reach the AI Search server. Check your connection.";
-  if (c === "server_misconfigured") return "The server's Anthropic API key is missing or invalid. Ask the admin to check Railway settings.";
+  if (c === "server_misconfigured") return "The server's Groq API key is missing or invalid. Ask the admin to check the hosting settings.";
   if (c === "rate_limited") return "Too many AI requests right now. Wait a moment and try again.";
   if (c === "invalid_json") return "The AI reply couldn't be read. Try again.";
   if (c === "cancelled") return "Stopped.";
