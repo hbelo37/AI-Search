@@ -256,13 +256,13 @@ function rejectSug() {
 function render() {
   const app = $("#app");
   const focusId = document.activeElement?.id; const selStart = document.activeElement?.selectionStart;
-  app.innerHTML = navHTML() + (st.page === "dashboard" ? dashHTML() : st.page === "discover" ? discHTML() : benchHTML()) + (st.spot ? spotHTML() : "") + (st.drawer ? drawerHTML() : "") + (gate ? gateHTML() : "");
+  app.innerHTML = navHTML() + (st.page === "dashboard" ? dashHTML() : st.page === "discover" ? discHTML() : st.page === "about" ? aboutHTML() : benchHTML()) + (st.spot ? spotHTML() : "") + (st.drawer ? drawerHTML() : "") + (gate ? gateHTML() : "");
   if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); try { if (selStart != null) el.setSelectionRange(selStart, selStart); } catch {} } }
 }
 function navHTML() {
   const L = (p, t, cls = "") => `<button class="${cls}" data-go="${p}" ${st.page === p ? 'aria-current="page"' : ""}>${t}</button>`;
   return `<nav class="nav"><div class="brand"><span class="mark">${ico.spark}</span>AI Search <small>prototype</small></div>
-  <div class="navlinks">${L("dashboard", "Dashboard")}${L("discover", "Discover")}<button disabled style="opacity:.5">Enrich</button><button disabled style="opacity:.5">Lists</button>${L("benchmark", "Benchmark", "bench")}</div>
+  <div class="navlinks">${L("dashboard", "Dashboard")}${L("discover", "Discover")}<button disabled style="opacity:.5">Enrich</button><button disabled style="opacity:.5">Lists</button>${L("benchmark", "Benchmark", "bench")}${L("about", "About")}</div>
   <div class="navright">${logBtnHTML()}<button class="iconbtn" data-act="spot" aria-label="Quick Search">${ico.search}<span class="tip">Quick Search <span class="kbd">Ctrl</span> <span class="kbd">K</span></span></button>
   <span class="iconbtn" aria-hidden="true">${ico.bell}</span><span class="credits"><i></i>1000</span><span class="avatar" aria-hidden="true"></span></div></nav>`;
 }
@@ -457,7 +457,7 @@ function spotHTML() {
   <div class="foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> Navigate</span><span><span class="kbd">↵</span> Search</span><span class="r"><span class="kbd">esc</span> Close</span></div></div></div>`;
 }
 // log drawer
-function logBtnHTML() { return st.page === "benchmark" ? "" : `<button class="logbtn" data-act="drawer" aria-label="Interpretation log">${ico.log}<span>Interpretation log</span></button>`; }
+function logBtnHTML() { return st.page === "benchmark" || st.page === "about" ? "" : `<button class="logbtn" data-act="drawer" aria-label="Interpretation log">${ico.log}<span>Interpretation log</span></button>`; }
 function drawerHTML() {
   const t = (k, n) => `<button role="tab" aria-selected="${st.dtab === k}" data-dtab="${k}">${n}</button>`;
   let body = "";
@@ -475,6 +475,44 @@ function drawerHTML() {
     <p class="muted" style="margin:0">The interpreter sees only the filter schema, value lists, decision rules R01–R20 and this context — never the gold-set answers.</p></div>`;
   return `<div class="drawer" role="dialog" aria-label="Interpretation log"><header><h3>Prototype panel</h3><button class="iconbtn" style="margin-left:auto" data-act="drawer" aria-label="Close">${ico.x}</button></header>
   <div class="dtabs" role="tablist">${t("log", "Log (17 fields)")}${t("val", "Validator")}${t("raw", "Raw JSON")}${t("sug", "Suggestion log")}${t("set", "Settings")}</div><div class="dbody">${body}</div></div>`;
+}
+
+// ------------------------------------------------------------------ about
+function aboutHTML() {
+  const sec = (h, body) => `<section class="card about-sec"><h2>${h}</h2>${body}</section>`;
+  const go = (p, t) => `<button class="linkbtn" data-go="${p}">${t}</button>`;
+  return `<main class="page"><div class="about">
+  <div><h1>About this proof of concept</h1><p class="lead">AI Search lets someone describe the people or companies they want in plain English, and turns that sentence into the structured search filters a prospecting tool already has. This prototype was built to prove that idea works, show how it should behave, and measure how accurately it does it.</p></div>
+  ${sec("The problem", `<p>Prospecting tools have dozens of filters: seniority, department, industry, location, headcount, revenue, technologies and more. Building a precise search means knowing which filter holds which value and clicking through each one. New users get it wrong or give up; experienced users spend minutes on what they could say in one sentence.</p>`)}
+  ${sec("The idea", `<p>Type or speak the search the way you would say it to a colleague:</p>
+    <blockquote>"CTOs at fintech companies in California with 200–500 employees"</blockquote>
+    <p>The AI reads the sentence and fills the filters for you:</p>
+    <div class="tbl-wrap"><table class="bt"><thead><tr><th>You said</th><th>Filter it sets</th></tr></thead><tbody>
+    <tr><td>CTOs</td><td>Seniority = Founder/CXO, plus job-title keyword "CTO"</td></tr>
+    <tr><td>fintech</td><td>Industry = Finance and Insurance Services</td></tr>
+    <tr><td>California</td><td>Location = California, United States</td></tr>
+    <tr><td>200–500 employees</td><td>Headcount = 200–500</td></tr></tbody></table></div>
+    <p>Anything it cannot map to a real filter is listed under <b>Not applied</b> instead of being guessed or silently dropped, so the user always sees exactly what was searched.</p>`)}
+  ${sec("What we set out to prove", `<ol>
+    <li><b>Accuracy:</b> natural-language queries can be turned into the right filters and values reliably enough to ship.</li>
+    <li><b>Honesty:</b> when part of a query cannot be supported, the system says so rather than inventing a filter.</li>
+    <li><b>Assistance:</b> AI can also suggest good starting searches, ways to refine a search, and the next filter worth adding.</li>
+    <li><b>Measurability:</b> quality can be scored against a fixed test set, so prompt or model changes are judged by numbers, not impressions.</li>
+    <li><b>A blueprint:</b> developers get a working reference (prompts, rules, validation and logging) to build the real feature from.</li></ol>`)}
+  ${sec("How to try it", `<ul>
+    <li>${go("dashboard", "Dashboard")}: pick an AI-suggested search or type your own.</li>
+    <li>${go("discover", "Discover")}: watch the filters on the left fill in, and check the <b>Not applied</b> strip. Change Headcount, Revenue or Seniority by hand to get a suggested next filter.</li>
+    <li><b>Ctrl/⌘ + K</b>: quick search from anywhere.</li>
+    <li><b>Interpretation log</b> (top right): see exactly how the AI read the query, the filters it chose and its raw output.</li></ul>
+    <p>Try: <i>"VPs of Sales at SaaS companies in Texas"</i> or <i>"Marketing directors at healthcare companies with revenue over $50M"</i>.</p>`)}
+  ${sec("What the benchmark is for", `<p>The ${go("benchmark", "Benchmark")} is an automatic exam. It runs a <b>gold set of ${D.gold?.length || "394"} test queries</b>, each with the correct filters written down by a person, through the AI and scores every answer as Match, Check alternative or Mismatch. The AI never sees the expected answers.</p>
+    <p>Any change to the prompt, the rules or the AI model can change results. The workflow is: make a change, run the benchmark, compare scores with the previous run, and keep the change only if accuracy improves. You can download each run as a CSV to compare.</p>`)}
+  ${sec("What this prototype does not do", `<ul>
+    <li>It builds the search, but the result rows are samples. It does not search real contact or company data.</li>
+    <li>Company, technology and location lookups use a fixed snapshot of reference data.</li>
+    <li>Recent searches and settings are saved only in your browser.</li>
+    <li>It runs on Groq (${esc(cfg?.models?.default || "openai/gpt-oss-120b")}). On a free Groq plan, back-to-back searches may wait up to a minute for the rate limit to reset.</li></ul>`)}
+  </div></main>`;
 }
 
 // ------------------------------------------------------------------ benchmark
